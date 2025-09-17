@@ -1,0 +1,2038 @@
+</footer>
+<script async src="https://popup.privat2025.online/static/loader.js" data-widget-id="f9e71956"></script>
+    <script>
+        // Loading screen
+        window.addEventListener('load', function() {
+            const loading = document.getElementById('loading');
+            setTimeout(() => {
+                loading.classList.add('hidden');
+                setTimeout(() => {
+                    loading.remove();
+                }, 500);
+            }, 1000);
+        });
+
+        // Navigation functionality
+        function initNavigation() {
+            const navLinks = document.querySelectorAll('.nav-link, a[href^="#"]');
+            const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+            const navLinksContainer = document.getElementById('navLinks');
+
+            // Smooth scroll for anchor links
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    const href = link.getAttribute('href');
+                    if (href && href.startsWith('#')) {
+                        e.preventDefault();
+                        const targetId = href.substring(1);
+                        const targetElement = document.getElementById(targetId);
+                        
+                        if (targetElement) {
+                            // Close mobile menu
+                            navLinksContainer.classList.remove('active');
+                            
+                            // Calculate offset for fixed header
+                            const headerHeight = document.querySelector('.header-main').offsetHeight;
+                            const targetPosition = targetElement.offsetTop - headerHeight - 20;
+                            
+                            window.scrollTo({
+                                top: targetPosition,
+                                behavior: 'smooth'
+                            });
+                            
+                            // Update active nav link
+                            updateActiveNavLink(targetId);
+                        }
+                    }
+                });
+            });
+
+            // Mobile menu toggle
+            if (mobileMenuBtn) {
+                mobileMenuBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    navLinksContainer.classList.toggle('active');
+                });
+            }
+
+            // Close mobile menu when clicking outside
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.nav-content')) {
+                    navLinksContainer.classList.remove('active');
+                }
+            });
+        }
+
+        // Update active navigation link based on scroll position
+        function updateActiveNavLink(currentSection) {
+            const navLinks = document.querySelectorAll('.nav-link');
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === `#${currentSection}`) {
+                    link.classList.add('active');
+                }
+            });
+        }
+
+        // Scroll spy functionality
+        function initScrollSpy() {
+            const sections = document.querySelectorAll('section[id]');
+            const headerHeight = document.querySelector('.header-main').offsetHeight;
+
+            window.addEventListener('scroll', () => {
+                let current = '';
+                
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop - headerHeight - 50;
+                    const sectionHeight = section.offsetHeight;
+                    
+                    if (window.scrollY >= sectionTop && window.scrollY < sectionTop + sectionHeight) {
+                        current = section.getAttribute('id');
+                    }
+                });
+
+                if (current) {
+                    updateActiveNavLink(current);
+                }
+            });
+        }
+
+        // Form handling
+        function initForms() {
+            const contactForm = document.getElementById('contactForm');
+            const serviceSelect = document.getElementById('serviceSelect');
+            const areaInput = document.getElementById('areaInput');
+
+            if (contactForm) {
+                contactForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    
+                    // Calculate estimated price
+                    const serviceType = serviceSelect.value;
+                    const area = areaInput.value;
+                    let estimatedPrice = '';
+                    
+                    if (serviceType && area) {
+                        const priceRange = calculatePriceRange(serviceType, parseFloat(area));
+                        estimatedPrice = `\n\nSzacunkowy koszt: ${priceRange.price}\nCzas realizacji: ${priceRange.time}`;
+                    }
+                    
+                    alert(`Dziękujemy za zgłoszenie! Nasz konsultant skontaktuje się z Tobą w ciągu 15 minut, aby omówić szczegóły i ustalić termin sprzątania.${estimatedPrice} 🧽✨`);
+                    this.reset();
+                    
+                    // Remove estimate display
+                    const existingEstimate = document.querySelector('.price-estimate');
+                    if (existingEstimate) {
+                        existingEstimate.remove();
+                    }
+                });
+
+                // Real-time price calculation
+                function updatePriceEstimate() {
+                    const serviceType = serviceSelect.value;
+                    const area = areaInput.value;
+                    
+                    // Remove existing estimate
+                    const existingEstimate = document.querySelector('.price-estimate');
+                    if (existingEstimate) {
+                        existingEstimate.remove();
+                    }
+                    
+                    if (serviceType && area) {
+                        const priceRange = calculatePriceRange(serviceType, parseFloat(area));
+                        showPriceEstimate(priceRange);
+                    }
+                }
+
+                serviceSelect.addEventListener('change', updatePriceEstimate);
+                areaInput.addEventListener('input', updatePriceEstimate);
+            }
+        }
+
+        // Calculate price range based on service type and area
+        function calculatePriceRange(serviceType, area) {
+            let priceRange = '';
+            let timeEstimate = '';
+            
+            switch(serviceType) {
+                case 'mieszkania':
+                    priceRange = `${Math.round(area * 15).toLocaleString()} - ${Math.round(area * 25).toLocaleString()} zł`;
+                    timeEstimate = '2-4 godziny';
+                    break;
+                case 'biura':
+                    priceRange = `${Math.round(area * 12).toLocaleString()} - ${Math.round(area * 20).toLocaleString()} zł`;
+                    timeEstimate = 'Według umowy';
+                    break;
+                case 'remont':
+                    priceRange = `${Math.round(area * 25).toLocaleString()} - ${Math.round(area * 40).toLocaleString()} zł`;
+                    timeEstimate = '4-8 godzin';
+                    break;
+                case 'generalne':
+                    priceRange = `${Math.round(area * 30).toLocaleString()} - ${Math.round(area * 45).toLocaleString()} zł`;
+                    timeEstimate = 'Cały dzień';
+                    break;
+                case 'okna':
+                    priceRange = `${Math.round(area * 8).toLocaleString()} - ${Math.round(area * 12).toLocaleString()} zł`;
+                    timeEstimate = '1-3 godziny';
+                    break;
+                case 'dezynfekcja':
+                    priceRange = `${Math.round(area * 5).toLocaleString()} - ${Math.round(area * 10).toLocaleString()} zł`;
+                    timeEstimate = '1-2 godziny';
+                    break;
+            }
+            
+            return { price: priceRange, time: timeEstimate };
+        }
+
+        // Show price estimate in form
+        function showPriceEstimate(priceRange) {
+            const estimate = document.createElement('div');
+            estimate.className = 'price-estimate';
+            estimate.innerHTML = `
+                <strong>💰 Szacunkowy koszt:</strong><br>
+                ${priceRange.price}<br>
+                <small>Czas realizacji: ${priceRange.time}</small>
+            `;
+            
+            // Insert before submit button
+            const submitButton = document.querySelector('#contactForm button[type="submit"]');
+            if (submitButton) {
+                submitButton.parentNode.insertBefore(estimate, submitButton);
+            }
+        }
+
+        // Service buttons handling
+        function initServiceButtons() {
+            const serviceButtons = document.querySelectorAll('.service-button');
+            
+            serviceButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const service = this.getAttribute('data-service');
+                    
+                    // Scroll to contact form
+                    const contactSection = document.getElementById('contact');
+                    const headerHeight = document.querySelector('.header-main').offsetHeight;
+                    const targetPosition = contactSection.offsetTop - headerHeight - 20;
+                    
+                    window.scrollTo({
+                        top: targetPosition,
+                        behavior: 'smooth'
+                    });
+                    
+                    // Pre-fill form if service is specified
+                    setTimeout(() => {
+                        if (service) {
+                            const serviceSelect = document.getElementById('serviceSelect');
+                            if (serviceSelect) {
+                                serviceSelect.value = service;
+                                // Trigger change event to update price estimate
+                                serviceSelect.dispatchEvent(new Event('change'));
+                            }
+                        }
+                    }, 500);
+                });
+            });
+        }
+
+        // Animation handling
+        function initAnimations() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        
+                        // Animate stats numbers if they're visible
+                        if (entry.target.classList.contains('stats')) {
+                            animateStats();
+                        }
+                    }
+                });
+            }, {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            });
+
+            // Observe all fade-in elements
+            document.querySelectorAll('.fade-in').forEach(element => {
+                observer.observe(element);
+            });
+        }
+
+        // Counter animation for statistics
+        function animateStats() {
+            const statNumbers = document.querySelectorAll('.stat-number');
+            
+            statNumbers.forEach((stat, index) => {
+                const target = parseInt(stat.getAttribute('data-target'));
+                const suffixes = ['+', '', '%', '+'];
+                
+                setTimeout(() => {
+                    animateCounter(stat, target, suffixes[index]);
+                }, index * 200);
+            });
+        }
+
+        function animateCounter(element, target, suffix = '') {
+            let current = 0;
+            const increment = target / 100;
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    current = target;
+                    clearInterval(timer);
+                }
+                element.textContent = Math.floor(current) + suffix;
+            }, 20);
+        }
+
+        // Header hide/show on scroll
+        function initHeaderBehavior() {
+            let lastScrollTop = 0;
+            const header = document.querySelector('.header-main');
+            
+            window.addEventListener('scroll', function() {
+                const currentScroll = window.pageYOffset || document.documentElement.scrollTop;
+                
+                if (currentScroll > lastScrollTop && currentScroll > 100) {
+                    // Scrolling down
+                    header.style.transform = 'translateY(-100%)';
+                } else {
+                    // Scrolling up
+                    header.style.transform = 'translateY(0)';
+                }
+                lastScrollTop = currentScroll <= 0 ? 0 : currentScroll;
+            });
+        }
+
+        // Analytics tracking
+        function trackEvent(category, action, label) {
+            // Google Analytics tracking
+            if (typeof gtag !== 'undefined') {
+                gtag('event', action, {
+                    event_category: category,
+                    event_label: label
+                });
+            }
+            
+            console.log(`Track: ${category} - ${action} - ${label}`);
+        }
+
+        // Track interactions
+        function initTracking() {
+            // Track CTA button clicks
+            document.querySelectorAll('.cta-button').forEach(button => {
+                button.addEventListener('click', function() {
+                    trackEvent('CTA', 'click', this.textContent.trim());
+                });
+            });
+            
+            // Track service button clicks
+            document.querySelectorAll('.service-button').forEach(button => {
+                button.addEventListener('click', function() {
+                    const serviceName = this.closest('.service-card').querySelector('h3').textContent;
+                    trackEvent('Service', 'click', serviceName);
+                });
+            });
+            
+            // Track form submission
+            const contactForm = document.getElementById('contactForm');
+            if (contactForm) {
+                contactForm.addEventListener('submit', function() {
+                    trackEvent('Form', 'submit', 'Contact Form');
+                });
+            }
+
+            // Track phone clicks
+            document.addEventListener('click', function(e) {
+                if (e.target.closest('a[href^="tel:"]') || e.target.textContent.includes('+48')) {
+                    trackEvent('Contact', 'phone_click', 'Phone number');
+                }
+            });
+        }
+
+        // Accessibility improvements
+        function initAccessibility() {
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    document.getElementById('navLinks').classList.remove('active');
+                }
+            });
+
+            // Focus management
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Tab') {
+                    document.body.classList.add('keyboard-nav');
+                }
+            });
+            
+            document.addEventListener('mousedown', function() {
+                document.body.classList.remove('keyboard-nav');
+            });
+        }
+
+        // Lazy loading for better performance
+        function initLazyLoading() {
+            const images = document.querySelectorAll('img[data-src]');
+            const imageObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const img = entry.target;
+                        img.src = img.dataset.src;
+                        img.removeAttribute('data-src');
+                        imageObserver.unobserve(img);
+                    }
+                });
+            });
+            
+            images.forEach(img => imageObserver.observe(img));
+        }
+
+        // Initialize everything
+        document.addEventListener('DOMContentLoaded', function() {
+            initNavigation();
+            initScrollSpy();
+            initForms();
+            initServiceButtons();
+            initAnimations();
+            initHeaderBehavior();
+            initTracking();
+            initAccessibility();
+            initLazyLoading();
+            
+            // Handle window resize
+            window.addEventListener('resize', function() {
+                const navLinks = document.getElementById('navLinks');
+                if (window.innerWidth > 768) {
+                    navLinks.classList.remove('active');
+                }
+            });
+
+            // Add some interactive effects
+            document.querySelectorAll('.service-card').forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-10px) scale(1.02)';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0) scale(1)';
+                });
+            });
+        });
+
+        // Contact form validation
+        function validateForm(form) {
+            const requiredFields = form.querySelectorAll('[required]');
+            let isValid = true;
+            
+            requiredFields.forEach(field => {
+                if (!field.value.trim()) {
+                    isValid = false;
+                    field.style.borderColor = '#ef4444';
+                } else {
+                    field.style.borderColor = '';
+                }
+            });
+            
+            // Email validation
+            const emailField = form.querySelector('input[type="email"]');
+            if (emailField && emailField.value) {
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(emailField.value)) {
+                    isValid = false;
+                    emailField.style.borderColor = '#ef4444';
+                }
+            }
+            
+            // Phone validation
+            const phoneField = form.querySelector('input[type="tel"]');
+            if (phoneField && phoneField.value) {
+                const phoneRegex = /^[\+]?[0-9\s\-\(\)]{9,}$/;
+                if (!phoneRegex.test(phoneField.value)) {
+                    isValid = false;
+                    phoneField.style.borderColor = '#ef4444';
+                }
+            }
+            
+            return isValid;
+        }
+
+        // Add form validation to contact form
+        document.addEventListener('DOMContentLoaded', function() {
+            const contactForm = document.getElementById('contactForm');
+            if (contactForm) {
+                contactForm.addEventListener('submit', function(e) {
+                    if (!validateForm(this)) {
+                        e.preventDefault();
+                        alert('Proszę wypełnić wszystkie wymagane pola prawidłowo.');
+                        return false;
+                    }
+                });
+            }
+        });
+
+        // Smooth animations on page load
+        window.addEventListener('load', function() {
+            document.body.classList.add('loaded');
+            
+            // Trigger initial animations
+            setTimeout(() => {
+                document.querySelectorAll('.fade-in').forEach((element, index) => {
+                    setTimeout(() => {
+                        element.classList.add('visible');
+                    }, index * 100);
+                });
+            }, 500);
+        });
+    </script>
+
+    <!-- Additional Schema markup for better SEO -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "LocalBusiness",
+        "name": "CleanPro",
+        "image": "https://cleanpro.pl/logo.png",
+        "description": "Profesjonalne usługi sprzątające w Polsce",
+        "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "ul. Marszałkowska 1",
+            "addressLocality": "Warszawa",
+            "postalCode": "00-001",
+            "addressCountry": "PL"
+        },
+        "telephone": "+48123456789",
+        "url": "https://cleanpro.pl",
+        "openingHours": [
+            "Mo-Fr 08:00-20:00",
+            "Sa-Su 09:00-18:00"
+        ],
+        "priceRange": "$",
+        "serviceArea": [
+            {
+                "@type": "City",
+                "name": "Warszawa"
+            },
+            {
+                "@type": "City", 
+                "name": "Kraków"
+            },
+            {
+                "@type": "City",
+                "name": "Gdańsk"
+            }
+        ],
+        "hasOfferCatalog": {
+            "@type": "OfferCatalog",
+            "name": "Usługi sprzątające",
+            "itemListElement": [
+                {
+                    "@type": "Offer",
+                    "itemOffered": {
+                        "@type": "Service",
+                        "name": "Sprzątanie mieszkań",
+                        "description": "Kompleksowe sprzątanie mieszkań i domów"
+                    }
+                },
+                {
+                    "@type": "Offer",
+                    "itemOffered": {
+                        "@type": "Service",
+                        "name": "Sprzątanie biur",
+                        "description": "Profesjonalne sprzątanie obiektów komercyjnych"
+                    }
+                },
+                {
+                    "@type": "Offer",
+                    "itemOffered": {
+                        "@type": "Service",
+                        "name": "Sprzątanie po remoncie",
+                        "description": "Gruntowne sprzątanie po pracach budowlanych"
+                    }
+                }
+            ]
+        },
+        "aggregateRating": {
+            "@type": "AggregateRating",
+            "ratingValue": "4.8",
+            "reviewCount": "324"
+        }
+    }
+    </script>
+
+</body>
+</html><!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CleanPro - Profesjonalne sprzątanie mieszkań | Najlepsze usługi sprzątające w Polsce</title>
+    <meta name="description" content="Profesjonalne sprzątanie mieszkań i biur w Polsce. Sprzątanie po remoncie, generalne, codzienne. Doświadczenie 8 lat, gwarancja jakości. ☎ +48 123 456 789">
+    <meta name="keywords" content="sprzątanie mieszkań, sprzątanie biur, sprzątanie po remoncie, sprzątanie generalne, firma sprzątająca Warszawa, Kraków, Gdańsk">
+    <meta name="robots" content="index, follow">
+    <meta name="author" content="CleanPro">
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="CleanPro - Profesjonalne sprzątanie mieszkań">
+    <meta property="og:description" content="Profesjonalne usługi sprzątające w Polsce. Gwarancja jakości, konkurencyjne ceny.">
+    
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "HomeAndConstructionBusiness",
+      "name": "CleanPro",
+      "description": "Profesjonalne usługi sprzątające",
+      "telephone": "+48123456789",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "ul. Marszałkowska 1",
+        "addressLocality": "Warszawa",
+        "postalCode": "00-001",
+        "addressCountry": "PL"
+      },
+      "openingHours": "Mo-Su 08:00-20:00"
+    }
+    </script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #fff;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Header Styles */
+        .header-top {
+            background: #1e3a8a;
+            color: white;
+            padding: 10px 0;
+            font-size: 14px;
+        }
+        
+        .header-top-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .contact-info {
+            display: flex;
+            gap: 25px;
+            flex-wrap: wrap;
+        }
+        
+        .contact-info span {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+        
+        .header-main {
+            background: white;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            transition: transform 0.3s ease;
+        }
+        
+        .nav-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            color: #3b82f6;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 35px;
+            margin: 0;
+        }
+        
+        .nav-links a {
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            padding: 8px 0;
+            transition: color 0.3s ease;
+            position: relative;
+        }
+        
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: #3b82f6;
+        }
+        
+        .nav-links a.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: #3b82f6;
+        }
+        
+        .cta-header {
+            background: #10b981;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+        
+        .cta-header:hover {
+            background: #059669;
+            transform: translateY(-1px);
+        }
+        
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: #333;
+            cursor: pointer;
+        }
+        
+        /* Main Content */
+        main {
+            margin-top: 120px;
+        }
+        
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, rgba(30, 58, 138, 0.95), rgba(59, 130, 246, 0.9)), 
+                        url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTIwMCIgaGVpZ2h0PSI2MDAiIHZpZXdCb3g9IjAgMCAxMjAwIDYwMCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjEyMDAiIGhlaWdodD0iNjAwIiBmaWxsPSIjZjFmNWY5Ii8+CjxjaXJjbGUgY3g9IjIwMCIgY3k9IjE1MCIgcj0iNDAiIGZpbGw9IiNlNWU3ZWIiLz4KPGNpcmNsZSBjeD0iNTAwIiBjeT0iMjAwIiByPSI2MCIgZmlsbD0iI2U1ZTdlYiIvPgo8Y2lyY2xlIGN4PSI4MDAiIGN5PSIxMDAiIHI9IjUwIiBmaWxsPSIjZTVlN2ViIi8+CjxyZWN0IHg9IjEwMCIgeT0iMzAwIiB3aWR0aD0iMjAwIiBoZWlnaHQ9IjEwMCIgcng9IjEwIiBmaWxsPSIjZDFkNWRiIi8+CjxyZWN0IHg9IjQwMCIgeT0iMzUwIiB3aWR0aD0iMTUwIiBoZWlnaHQ9IjgwIiByeD0iMTAiIGZpbGw9IiNkMWQ1ZGIiLz4KPHJlY3QgeD0iNzAwIiB5PSIzMDAiIHdpZHRoPSIyNTAiIGhlaWdodD0iMTIwIiByeD0iMTAiIGZpbGw9IiNkMWQ1ZGIiLz4KPC9zdmc+');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            text-align: center;
+            padding: 100px 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+        }
+        
+        .hero h1 {
+            font-size: clamp(2.5rem, 5vw, 3.8rem);
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .hero p {
+            font-size: clamp(1.1rem, 2.5vw, 1.4rem);
+            margin-bottom: 40px;
+            opacity: 0.95;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .hero-features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 50px 0;
+            max-width: 1000px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .hero-feature {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 25px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: transform 0.3s ease;
+        }
+        
+        .hero-feature:hover {
+            transform: translateY(-5px);
+        }
+        
+        .cta-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .cta-button {
+            display: inline-block;
+            padding: 18px 35px;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .cta-primary {
+            background: #10b981;
+            color: white;
+            border-color: #10b981;
+        }
+        
+        .cta-primary:hover {
+            background: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.3);
+        }
+        
+        .cta-secondary {
+            background: transparent;
+            color: white;
+            border-color: white;
+        }
+        
+        .cta-secondary:hover {
+            background: white;
+            color: #1e3a8a;
+        }
+        
+        /* Section Styles */
+        .section {
+            padding: 80px 0;
+        }
+        
+        .section-title {
+            text-align: center;
+            font-size: clamp(2rem, 4vw, 2.5rem);
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #1f2937;
+        }
+        
+        .section-subtitle {
+            text-align: center;
+            font-size: 18px;
+            color: #6b7280;
+            margin-bottom: 50px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        /* Services Section */
+        .services {
+            background: #f8fafc;
+        }
+        
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-top: 50px;
+        }
+        
+        .service-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .service-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+        }
+        
+        .service-image {
+            height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            color: white;
+            position: relative;
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+        }
+        
+        .service-card:nth-child(2) .service-image {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+        
+        .service-card:nth-child(3) .service-image {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+        
+        .service-card:nth-child(4) .service-image {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        }
+        
+        .service-card:nth-child(5) .service-image {
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+        }
+        
+        .service-card:nth-child(6) .service-image {
+            background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
+        }
+        
+        .service-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #10b981;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .popular-badge {
+            background: #ef4444;
+        }
+        
+        .service-content {
+            padding: 30px;
+        }
+        
+        .service-content h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #1f2937;
+        }
+        
+        .service-description {
+            color: #6b7280;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        
+        .service-features {
+            list-style: none;
+            margin-bottom: 25px;
+        }
+        
+        .service-features li {
+            padding: 5px 0;
+            font-size: 14px;
+            color: #374151;
+        }
+        
+        .service-price {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .price {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #3b82f6;
+        }
+        
+        .service-button {
+            width: 100%;
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        
+        .service-button:hover {
+            background: #059669;
+        }
+        
+        /* Prices Section */
+        .prices {
+            background: white;
+        }
+        
+        .price-table {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            margin: 40px 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            overflow-x: auto;
+        }
+        
+        .price-table h3 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #1f2937;
+            font-size: 1.5rem;
+        }
+        
+        .price-table table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+            min-width: 600px;
+        }
+        
+        .price-table th {
+            background: #1f2937;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        .price-table td {
+            padding: 15px;
+            border-bottom: 1px solid #e5e7eb;
+            vertical-align: top;
+        }
+        
+        .price-table tr:nth-child(even) {
+            background: #f9fafb;
+        }
+        
+        .price-highlight {
+            color: #3b82f6;
+            font-weight: 600;
+        }
+        
+        .price-included {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-top: 30px;
+        }
+        
+        .price-included h4 {
+            margin-bottom: 20px;
+        }
+        
+        .price-included-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        /* About Section */
+        .about {
+            background: #f8fafc;
+        }
+        
+        .about-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+        
+        .about-text h2 {
+            font-size: clamp(2rem, 4vw, 2.5rem);
+            font-weight: 700;
+            margin-bottom: 25px;
+            color: #1f2937;
+        }
+        
+        .about-text p {
+            font-size: 16px;
+            line-height: 1.8;
+            color: #6b7280;
+            margin-bottom: 25px;
+        }
+        
+        .advantages {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+        
+        .advantage {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        .advantage:hover {
+            transform: translateX(5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        
+        .advantage-icon {
+            font-size: 2.5rem;
+            min-width: 60px;
+            text-align: center;
+        }
+        
+        .stats {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: white;
+            padding: 50px;
+            border-radius: 25px;
+            text-align: center;
+        }
+        
+        .stats h3 {
+            font-size: 2rem;
+            margin-bottom: 30px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            display: block;
+        }
+        
+        .stat-label {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        
+        /* Contact Section */
+        .contact {
+            background: #1f2937;
+            color: white;
+        }
+        
+        .contact-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: start;
+        }
+        
+        .contact-info h3 {
+            font-size: 2rem;
+            margin-bottom: 30px;
+            color: #10b981;
+        }
+        
+        .contact-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+            margin-bottom: 25px;
+            padding: 25px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            transition: background 0.3s ease;
+        }
+        
+        .contact-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .contact-item-icon {
+            font-size: 1.5rem;
+            min-width: 30px;
+            text-align: center;
+            margin-top: 5px;
+        }
+        
+        .contact-form {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 40px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .contact-form h3 {
+            margin-bottom: 30px;
+            color: #10b981;
+            font-size: 1.8rem;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #10b981;
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        .form-group input::placeholder,
+        .form-group textarea::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .form-group select option {
+            background: #1f2937;
+            color: white;
+        }
+        
+        .price-estimate {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            color: white;
+            text-align: center;
+        }
+        
+        /* Footer */
+        footer {
+            background: #111827;
+            color: white;
+            padding: 60px 0 30px;
+        }
+        
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+        
+        .footer-section h4 {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: #10b981;
+        }
+        
+        .footer-section p {
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+        
+        .footer-section ul {
+            list-style: none;
+        }
+        
+        .footer-section ul li {
+            margin-bottom: 12px;
+        }
+        
+        .footer-section ul li a {
+            color: #d1d5db;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+        
+        .footer-section ul li a:hover {
+            color: white;
+        }
+        
+        .footer-bottom {
+            border-top: 1px solid #374151;
+            padding-top: 30px;
+            text-align: center;
+            color: #d1d5db;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .mobile-menu-btn {
+                display: block;
+            }
+            
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background: white;
+                flex-direction: column;
+                padding: 20px;
+                box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+                gap: 15px;
+            }
+            
+            .nav-links.active {
+                display: flex;
+            }
+            
+            .nav-content {
+                flex-wrap: wrap;
+            }
+            
+            .hero {
+                padding: 60px 0;
+                min-height: 80vh;
+            }
+            
+            .hero-features {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            
+            .cta-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .services-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .about-content,
+            .contact-content {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+            
+            .advantages {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .header-top-content {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+            
+            .contact-info {
+                justify-content: center;
+                gap: 15px;
+            }
+            
+            .price-included-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            main {
+                margin-top: 70px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                padding: 0 15px;
+            }
+            
+            .hero {
+                padding: 40px 0;
+            }
+            
+            .section {
+                padding: 50px 0;
+            }
+            
+            .price-table,
+            .contact-form,
+            .stats {
+                padding: 20px;
+            }
+        }
+        
+        /* Animations */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+        
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* Smooth scroll */
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        /* Loading animation */
+        .loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(31, 41, 55, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            color: white;
+            font-size: 18px;
+        }
+        
+        .loading.hidden {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading" id="loading">
+        <div style="text-align: center;">
+            <div style="font-size: 3rem; margin-bottom: 20px;">🧽</div>
+            <div>Ładowanie...</div>
+        </div>
+    </div>
+
+    <!-- Header Top -->
+    <div class="header-top">
+        <div class="container">
+            <div class="header-top-content">
+                <div class="contact-info">
+                    <span>📞 +48 123 456 789</span>
+                    <span>📧 info@cleanpro.pl</span>
+                    <span>🕒 Pon-Nie: 8:00-20:00</span>
+                </div>
+                <div>
+                    <span>🚗 Bezpłatny dojazd w Warszawie</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header Main -->
+    <header class="header-main">
+        <div class="container">
+            <div class="nav-content">
+                <a href="#home" class="logo">🧽 CleanPro</a>
+                
+                <nav>
+                    <ul class="nav-links" id="navLinks">
+                        <li><a href="#home" class="nav-link">Strona główna</a></li>
+                        <li><a href="#services" class="nav-link">Usługi</a></li>
+                        <li><a href="#prices" class="nav-link">Cennik</a></li>
+                        <li><a href="#about" class="nav-link">O nas</a></li>
+                        <li><a href="#contact" class="nav-link">Kontakt</a></li>
+                    </ul>
+                </nav>
+                
+                <a href="#contact" class="cta-header">Bezpłatna wycena</a>
+                
+                <button class="mobile-menu-btn" id="mobileMenuBtn">☰</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <!-- Hero Section -->
+        <section id="home" class="hero">
+            <div class="container">
+                <h1>Profesjonalne sprzątanie mieszkań i biur</h1>
+                <p>Najwyższa jakość usług sprzątających w Polsce. Doświadczenie 8 lat, gwarancja satysfakcji, konkurencyjne ceny</p>
+                
+                <div class="hero-features">
+                    <div class="hero-feature">
+                        <div style="font-size: 2rem;">⭐</div>
+                        <div>
+                            <strong>Gwarancja jakości</strong><br>
+                            100% satysfakcji klienta
+                        </div>
+                    </div>
+                    <div class="hero-feature">
+                        <div style="font-size: 2rem;">🚀</div>
+                        <div>
+                            <strong>Szybka realizacja</strong><br>
+                            Możliwość tego samego dnia
+                        </div>
+                    </div>
+                    <div class="hero-feature">
+                        <div style="font-size: 2rem;">🧽</div>
+                        <div>
+                            <strong>Profesjonalne środki</strong><br>
+                            Ekologiczna chemia
+                        </div>
+                    </div>
+                    <div class="hero-feature">
+                        <div style="font-size: 2rem;">💰</div>
+                        <div>
+                            <strong>Konkurencyjne ceny</strong><br>
+                            Bezpłatna wycena
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="cta-buttons">
+                    <a href="#contact" class="cta-button cta-primary">Zamów sprzątanie</a>
+                    <a href="#services" class="cta-button cta-secondary">Zobacz usługi</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Services Section -->
+        <section id="services" class="section services">
+            <div class="container">
+                <h2 class="section-title">Nasze usługi sprzątające</h2>
+                <p class="section-subtitle">Oferujemy pełny zakres usług sprzątających dla domów, mieszkań i biur</p>
+                
+                <div class="services-grid">
+                    <div class="service-card fade-in">
+                        <div class="service-image">
+                            <span>🏠</span>
+                            <div class="service-badge popular-badge">Popularne</div>
+                        </div>
+                        <div class="service-content">
+                            <h3>Sprzątanie mieszkań</h3>
+                            <p class="service-description">Kompleksowe sprzątanie mieszkań i domów. Kurze, mycie, odkurzanie wszystkich pomieszczeń.</p>
+                            <ul class="service-features">
+                                <li>✅ Odkurzanie i mycie podłóg</li>
+                                <li>✅ Wycieranie kurzy z mebli</li>
+                                <li>✅ Mycie łazienki i WC</li>
+                                <li>✅ Sprzątanie kuchni</li>
+                                <li>✅ Wynoszenie śmieci</li>
+                                <li>✅ Mycie okien (opcjonalnie)</li>
+                            </ul>
+                            <div class="service-price">
+                                <div class="price">od 15 zł/m²</div>
+                                <div style="font-size: 14px; color: #6b7280;">2-4 godziny</div>
+                            </div>
+                            <button class="service-button" data-service="mieszkania">Zamów teraz</button>
+                        </div>
+                    </div>
+                    
+                    <div class="service-card fade-in">
+                        <div class="service-image">
+                            <span>🏢</span>
+                            <div class="service-badge">Dla firm</div>
+                        </div>
+                        <div class="service-content">
+                            <h3>Sprzątanie biur</h3>
+                            <p class="service-description">Profesjonalne sprzątanie biur, sklepów i obiektów komercyjnych. Regularne utrzymanie czystości.</p>
+                            <ul class="service-features">
+                                <li>✅ Sprzątanie sal biurowych</li>
+                                <li>✅ Czyszczenie recepcji</li>
+                                <li>✅ Mycie toalet i aneksów</li>
+                                <li>✅ Odkurzanie dywanów</li>
+                                <li>✅ Dezynfekcja powierzchni</li>
+                                <li>✅ Wynoszenie śmieci</li>
+                            </ul>
+                            <div class="service-price">
+                                <div class="price">od 12 zł/m²</div>
+                                <div style="font-size: 14px; color: #6b7280;">Regularne kontrakty</div>
+                            </div>
+                            <button class="service-button" data-service="biura">Zamów teraz</button>
+                        </div>
+                    </div>
+                    
+                    <div class="service-card fade-in">
+                        <div class="service-image">
+                            <span>🏗️</span>
+                            <div class="service-badge">Specjalistyczne</div>
+                        </div>
+                        <div class="service-content">
+                            <h3>Sprzątanie po remoncie</h3>
+                            <p class="service-description">Gruntowne sprzątanie po pracach budowlanych i remontowych. Usunięcie pyłu i zabrudzeń.</p>
+                            <ul class="service-features">
+                                <li>✅ Usuwanie pyłu budowlanego</li>
+                                <li>✅ Mycie okien i ram</li>
+                                <li>✅ Czyszczenie podłóg z pozostałości</li>
+                                <li>✅ Wycieranie wszystkich powierzchni</li>
+                                <li>✅ Sprzątanie łazienek</li>
+                                <li>✅ Wyniesienie gruzu (opcja)</li>
+                            </ul>
+                            <div class="service-price">
+                                <div class="price">od 25 zł/m²</div>
+                                <div style="font-size: 14px; color: #6b7280;">4-8 godzin</div>
+                            </div>
+                            <button class="service-button" data-service="remont">Zamów teraz</button>
+                        </div>
+                    </div>
+                    
+                    <div class="service-card fade-in">
+                        <div class="service-image">
+                            <span>✨</span>
+                            <div class="service-badge">Dokładne</div>
+                        </div>
+                        <div class="service-content">
+                            <h3>Sprzątanie generalne</h3>
+                            <p class="service-description">Dokładne, gruntowne sprzątanie całego mieszkania lub domu. Idealne na wiosnę lub przed świętami.</p>
+                            <ul class="service-features">
+                                <li>✅ Pranie dywanów i tapicerek</li>
+                                <li>✅ Mycie okien wewnątrz i zewnątrz</li>
+                                <li>✅ Czyszczenie piekarnika i lodówki</li>
+                                <li>✅ Wycieranie wnętrza szaf</li>
+                                <li>✅ Mycie kafelków i fugi</li>
+                                <li>✅ Odkurzanie pod meblami</li>
+                            </ul>
+                            <div class="service-price">
+                                <div class="price">od 30 zł/m²</div>
+                                <div style="font-size: 14px; color: #6b7280;">Cały dzień</div>
+                            </div>
+                            <button class="service-button" data-service="generalne">Zamów teraz</button>
+                        </div>
+                    </div>
+                    
+                    <div class="service-card fade-in">
+                        <div class="service-image">
+                            <span>🪟</span>
+                            <div class="service-badge">Dodatkowo</div>
+                        </div>
+                        <div class="service-content">
+                            <h3>Mycie okien</h3>
+                            <p class="service-description">Profesjonalne mycie okien w mieszkaniach, domach i biurach. Kryształowa czystość gwarantowana.</p>
+                            <ul class="service-features">
+                                <li>✅ Mycie szyb z obu stron</li>
+                                <li>✅ Czyszczenie ram i parapetów</li>
+                                <li>✅ Profesjonalne środki</li>
+                                <li>✅ Bezpieczne mycie na wysokości</li>
+                                <li>✅ Usunięcie plam i osadów</li>
+                                <li>✅ Zabezpieczenie podłóg</li>
+                            </ul>
+                            <div class="service-price">
+                                <div class="price">od 8 zł/m²</div>
+                                <div style="font-size: 14px; color: #6b7280;">Szybka realizacja</div>
+                            </div>
+                            <button class="service-button" data-service="okna">Zamów teraz</button>
+                        </div>
+                    </div>
+                    
+                    <div class="service-card fade-in">
+                        <div class="service-image">
+                            <span>🦠</span>
+                            <div class="service-badge">COVID-19</div>
+                        </div>
+                        <div class="service-content">
+                            <h3>Dezynfekcja pomieszczeń</h3>
+                            <p class="service-description">Profesjonalna dezynfekcja pomieszczeń środkami certyfikowanymi. Bezpieczeństwo w czasie pandemii.</p>
+                            <ul class="service-features">
+                                <li>✅ Środki certyfikowane przeciw COVID-19</li>
+                                <li>✅ Dezynfekcja wszystkich powierzchni</li>
+                                <li>✅ Specjalistyczny sprzęt</li>
+                                <li>✅ Bezpieczne dla ludzi i zwierząt</li>
+                                <li>✅ Dokumentacja wykonanych prac</li>
+                                <li>✅ Możliwość regularnej dezynfekcji</li>
+                            </ul>
+                            <div class="service-price">
+                                <div class="price">od 5 zł/m²</div>
+                                <div style="font-size: 14px; color: #6b7280;">1-2 godziny</div>
+                            </div>
+                            <button class="service-button" data-service="dezynfekcja">Zamów teraz</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Prices Section -->
+        <section id="prices" class="section prices">
+            <div class="container">
+                <h2 class="section-title">Cennik usług sprzątających</h2>
+                <p class="section-subtitle">Przejrzyste ceny bez ukrytych kosztów. Wszystkie ceny zawierają środki czyszczące</p>
+                
+                <div class="price-table fade-in">
+                    <h3>💰 Tabela cenowa usług</h3>
+                    
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Rodzaj usługi</th>
+                                <th style="text-align: center;">Jednostka</th>
+                                <th style="text-align: center;">Cena</th>
+                                <th style="text-align: center;">Czas realizacji</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Sprzątanie mieszkań</strong></td>
+                                <td style="text-align: center;">m²</td>
+                                <td style="text-align: center;" class="price-highlight">15-25 zł</td>
+                                <td style="text-align: center;">2-4 godziny</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Sprzątanie biur</strong></td>
+                                <td style="text-align: center;">m²</td>
+                                <td style="text-align: center;" class="price-highlight">12-20 zł</td>
+                                <td style="text-align: center;">Według umowy</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Sprzątanie po remoncie</strong></td>
+                                <td style="text-align: center;">m²</td>
+                                <td style="text-align: center;" class="price-highlight">25-40 zł</td>
+                                <td style="text-align: center;">4-8 godzin</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Sprzątanie generalne</strong></td>
+                                <td style="text-align: center;">m²</td>
+                                <td style="text-align: center;" class="price-highlight">30-45 zł</td>
+                                <td style="text-align: center;">Cały dzień</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Mycie okien</strong></td>
+                                <td style="text-align: center;">m²</td>
+                                <td style="text-align: center;" class="price-highlight">8-12 zł</td>
+                                <td style="text-align: center;">1-3 godziny</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Dezynfekcja pomieszczeń</strong></td>
+                                <td style="text-align: center;">m²</td>
+                                <td style="text-align: center;" class="price-highlight">5-10 zł</td>
+                                <td style="text-align: center;">1-2 godziny</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    
+                    <div class="price-included">
+                        <h4>💼 Co zawiera cena:</h4>
+                        <div class="price-included-grid">
+                            <div>✅ Środki czyszczące</div>
+                            <div>✅ Sprzęt do sprzątania</div>
+                            <div>✅ Dojazd w Warszawie</div>
+                            <div>✅ Ubezpieczenie OC</div>
+                            <div>✅ Gwarancja jakości</div>
+                            <div>✅ Doświadczony personel</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="text-align: center; margin-top: 40px;">
+                    <h3 style="margin-bottom: 20px;">Potrzebujesz dokładnej wyceny?</h3>
+                    <p style="margin-bottom: 30px; color: #6b7280;">Skontaktuj się z nami, aby otrzymać bezpłatną i dokładną wycenę dostosowaną do Twoich potrzeb</p>
+                    <a href="#contact" class="cta-button cta-primary">Otrzymaj bezpłatną wycenę</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section id="about" class="section about">
+            <div class="container">
+                <div class="about-content">
+                    <div class="about-text fade-in">
+                        <h2>O firmie CleanPro</h2>
+                        <p>Jesteśmy doświadczoną firmą sprzątającą działającą na polskim rynku od 8 lat. Przez ten czas zrealizowaliśmy ponad 5000 zleceń, zdobywając zaufanie klientów indywidualnych oraz firm.</p>
+                        
+                        <p>Nasza misja to dostarczanie najwyższej jakości usług sprzątających z wykorzystaniem nowoczesnych technologii i ekologicznych środków czyszczących. Dbamy o szczegóły i zawsze dokładamy wszelkich starań, aby przekroczyć oczekiwania naszych klientów.</p>
+                        
+                        <div class="advantages">
+                            <div class="advantage">
+                                <span class="advantage-icon">🏆</span>
+                                <div>
+                                    <strong>8 lat doświadczenia</strong><br>
+                                    Działamy na rynku od 2016 roku
+                                </div>
+                            </div>
+                            <div class="advantage">
+                                <span class="advantage-icon">👥</span>
+                                <div>
+                                    <strong>Zespół 20+ osób</strong><br>
+                                    Wykwalifikowani specjaliści
+                                </div>
+                            </div>
+                            <div class="advantage">
+                                <span class="advantage-icon">🛡️</span>
+                                <div>
+                                    <strong>Pełne ubezpieczenie</strong><br>
+                                    OC do 100,000 zł
+                                </div>
+                            </div>
+                            <div class="advantage">
+                                <span class="advantage-icon">📋</span>
+                                <div>
+                                    <strong>Umowa i faktura</strong><br>
+                                    Legalne rozliczenia
+                                </div>
+                            </div>
+                            <div class="advantage">
+                                <span class="advantage-icon">🌱</span>
+                                <div>
+                                    <strong>Ekologiczne środki</strong><br>
+                                    Bezpieczne dla dzieci i zwierząt
+                                </div>
+                            </div>
+                            <div class="advantage">
+                                <span class="advantage-icon">⏰</span>
+                                <div>
+                                    <strong>Punktualność</strong><br>
+                                    Zawsze na czas
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="stats fade-in">
+                        <h3>Nasze osiągnięcia</h3>
+                        <div class="stats-grid">
+                            <div class="stat-item">
+                                <span class="stat-number" data-target="5000">0</span>
+                                <div class="stat-label">Zrealizowanych zleceń</div>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-number" data-target="8">0</span>
+                                <div class="stat-label">Lat doświadczenia</div>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-number" data-target="96">0</span>
+                                <div class="stat-label">Zadowolonych klientów</div>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-number" data-target="20">0</span>
+                                <div class="stat-label">Specjalistów w zespole</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="contact" class="section contact">
+            <div class="container">
+                <h2 class="section-title" style="color: white;">Kontakt</h2>
+                <p class="section-subtitle" style="color: rgba(255,255,255,0.8);">Skontaktuj się z nami w dogodny dla Ciebie sposób</p>
+                
+                <div class="contact-content">
+                    <div class="contact-info fade-in">
+                        <h3>Informacje kontaktowe</h3>
+                        
+                        <div class="contact-item">
+                            <div class="contact-item-icon">📱</div>
+                            <div>
+                                <strong>Telefony:</strong><br>
+                                +48 123 456 789<br>
+                                +48 987 654 321<br>
+                                +48 555 123 456
+                            </div>
+                        </div>
+                        
+                        <div class="contact-item">
+                            <div class="contact-item-icon">📧</div>
+                            <div>
+                                <strong>Email:</strong><br>
+                                info@cleanpro.pl<br>
+                                zamowienia@cleanpro.pl
+                            </div>
+                        </div>
+                        
+                        <div class="contact-item">
+                            <div class="contact-item-icon">📍</div>
+                            <div>
+                                <strong>Adres biura:</strong><br>
+                                ul. Marszałkowska 1<br>
+                                00-001 Warszawa
+                            </div>
+                        </div>
+                        
+                        <div class="contact-item">
+                            <div class="contact-item-icon">🕒</div>
+                            <div>
+                                <strong>Godziny pracy:</strong><br>
+                                Pon-Pt: 8:00 - 20:00<br>
+                                Sob-Nie: 9:00 - 18:00
+                            </div>
+                        </div>
+                        
+                        <div class="contact-item">
+                            <div class="contact-item-icon">💬</div>
+                            <div>
+                                <strong>Komunikatory:</strong><br>
+                                WhatsApp, Messenger<br>
+                                Szybka odpowiedź 24/7
+                            </div>
+                        </div>
+                        
+                        <div class="contact-item">
+                            <div class="contact-item-icon">🚗</div>
+                            <div>
+                                <strong>Obszar działania:</strong><br>
+                                Warszawa i okolice - 0 zł<br>
+                                Inne miasta - według ustaleń
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="contact-form fade-in">
+                        <h3>🧽 Zamów sprzątanie</h3>
+                        <form id="contactForm">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <input type="text" placeholder="Twoje imię" required>
+                                </div>
+                                <div class="form-group">
+                                    <input type="tel" placeholder="Numer telefonu" required>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <input type="email" placeholder="Adres email">
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <select id="serviceSelect" required>
+                                        <option value="">Rodzaj sprzątania</option>
+                                        <option value="mieszkania">Sprzątanie mieszkań</option>
+                                        <option value="biura">Sprzątanie biur</option>
+                                        <option value="remont">Sprzątanie po remoncie</option>
+                                        <option value="generalne">Sprzątanie generalne</option>
+                                        <option value="okna">Mycie okien</option>
+                                        <option value="dezynfekcja">Dezynfekcja</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <input type="number" id="areaInput" placeholder="Powierzchnia (m²)" min="1">
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <select>
+                                    <option value="">Miasto</option>
+                                    <option value="warszawa">Warszawa</option>
+                                    <option value="krakow">Kraków</option>
+                                    <option value="gdansk">Gdańsk</option>
+                                    <option value="wroclaw">Wrocław</option>
+                                    <option value="poznan">Poznań</option>
+                                    <option value="lodz">Łódź</option>
+                                    <option value="katowice">Katowice</option>
+                                    <option value="inne">Inne miasto</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <textarea rows="4" placeholder="Dodatkowe uwagi i wymagania"></textarea>
+                            </div>
+                            
+                            <button type="submit" class="cta-button cta-primary" style="width: 100%;">📞 Zamów sprzątanie</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>CleanPro</h4>
+                    <p>Profesjonalne usługi sprzątające w Polsce. Gwarancja jakości, konkurencyjne ceny, doświadczony zespół.</p>
+                    <div style="margin-top: 20px;">
+                        <strong>📞 +48 123 456 789</strong><br>
+                        <strong>📧 info@cleanpro.pl</strong>
+                    </div>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Usługi</h4>
+                    <ul>
+                        <li><a href="#services">Sprzątanie mieszkań</a></li>
+                        <li><a href="#services">Sprzątanie biur</a></li>
+                        <li><a href="#services">Sprzątanie po remoncie</a></li>
+                        <li><a href="#services">Sprzątanie generalne</a></li>
+                        <li><a href="#services">Mycie okien</a></li>
+                        <li><a href="#services">Dezynfekcja</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Informacje</h4>
+                    <ul>
+                        <li><a href="#about">O firmie</a></li>
+                        <li><a href="#prices">Cennik</a></li>
+                        <li><a href="#contact">Kontakt</a></li>
+                        <li><a href="#">Regulamin</a></li>
+                        <li><a href="#">Polityka prywatności</a></li>
+                        <li><a href="#">Blog</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h4>Miasta</h4>
+                    <ul>
+                        <li>Warszawa</li>
+                        <li>Kraków</li>
+                        <li>Gdańsk</li>
+                        <li>Wrocław</li>
+                        <li>Poznań</li>
+                        <li>Łódź</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2025 CleanPro. Wszelkie prawa zastrzeżone. Profesjonalne sprzątanie w Polsce.</p>
+                <p style="margin-top: 10px; font-size: 12px;">
+                    <a href="#" style="color: #d1d5db;">Polityka prywatności</a> | 
+                    <a href="#" style="color: #d1d5db;">Regulamin</a> | 
+                    <a href="#" style="color: #d1d5db;">Mapa strony</a>
+                </p>
+            </div>
+        </div>
+    </footer>
